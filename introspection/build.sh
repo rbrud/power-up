@@ -1,4 +1,5 @@
 #!/bin/bash
+__PWD=`pwd`
 # Copyright 2017 IBM Corp.
 #
 # All Rights Reserved.
@@ -17,43 +18,13 @@
 #
 # Build custom vmlinux and root filesystem for introspection
 #
-# 1) Clone buildroot from open-power
-# 2) Move introspection configs into buildroot directory
-# 3) Apply needed patches to buildroot(old ssh etc)
-# 4) Execute buildroot makefile
-# 5) Copy new kernel and root filesystem into introspection output dir
+# Move defconfig to .config
+# Execute buildroot makefile and place output in introspection/output dir
 #
 # Exit 0 on success; 1 on failure
 #
 set -e
 
-IS_BUILDROOT_HOME=buildroot
-IS_BUILDROOT_OUTPUT=output/images
-IS_INTROSPECTION_OUTPUT=output
-
-if [ "X$IS_BUILDROOT_CONFIG" = "X" ] ; then
-    echo '$IS_BUILDROOT_CONFIG is not set.  Please specify buildroot config'
-    exit 1
-fi
-
-if [ "X$IS_KERNEL_CONFIG" = "X" ] ; then
-    echo '$IS_KERNEL_CONFIG is not set.  Please specify kernel config'
-    exit 1
-fi
-
-cd $IS_BUILDROOT_HOME
-
-#Move buildroot and kernel config files into buildroot dir.
-cp $IS_BUILDROOT_CONFIG .config
-cp $IS_KERNEL_CONFIG kernel_config
-
 # build rootfs and kernel.
-make
-
-cd ../
-
-#copy final rootfs and kernel to output directory
-cp $IS_BUILDROOT_HOME/$IS_BUILDROOT_OUTPUT/rootfs.cpio.gz\
-   $IS_INTROSPECTION_OUTPUT
-cp $IS_BUILDROOT_HOME/$IS_BUILDROOT_OUTPUT/vmlinux\
-   $IS_INTROSPECTION_OUTPUT
+make --directory=${__PWD}/buildroot O=${__PWD}/output ppc64le_defconfig
+make --directory=${__PWD}/buildroot O=${__PWD}/output
