@@ -20,8 +20,6 @@
 from __future__ import nested_scopes, generators, division, absolute_import, \
     with_statement, print_function, unicode_literals
 
-import sys
-
 from lib.logger import Logger
 from lib.db import Database
 
@@ -31,36 +29,18 @@ class ValidateConfig(object):
 
     Args:
         log (object): Log
-        cfg_file (string): COnfig file
     """
 
-    def __init__(self, log, cfg_file):
-        self.log = log
-        self.cfg_file = cfg_file
+    def __init__(self, log=None):
+        pass
 
     def validate_config(self):
         """Validate config"""
 
-        dbase = Database(self.log, self.cfg_file)
+        dbase = Database()
         dbase.validate_config()
 
 
 if __name__ == '__main__':
-    """
-    Arg1: config file
-    Arg2: log level
-    """
-    LOG = Logger(__file__)
-
-    if len(sys.argv) != 3:
-        try:
-            raise Exception()
-        except Exception:
-            LOG.error('Invalid argument count')
-            sys.exit(1)
-
-    CFG_FILE = sys.argv[1]
-    LOG.set_level(sys.argv[2])
-
-    VAL_CFG = ValidateConfig(LOG, CFG_FILE)
+    VAL_CFG = ValidateConfig(Logger(Logger.LOG_NAME))
     VAL_CFG.validate_config()

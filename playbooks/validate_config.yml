@@ -21,4 +21,4 @@
     - name: "Config file schema and logic validation"
       command: "{{ python_executable_local }} \
                 {{ scripts_path_local }}/python/validate_config.py \
-                ../config-v2.yml {{ log_level }}"
+                {{ config_local }}"
